@@ -1,0 +1,39 @@
+import json
+
+# Path to your big JSON file
+input_path = "synthetic_task_logs_haystend_8months.json"
+
+# Load the full JSON
+with open(input_path, "r") as f:
+    data = json.load(f)
+
+# The data structure has three arrays: id, document, metadata
+ids = data["id"]
+documents = data["document"]
+metadata = data["metadata"]
+
+# Total number of logs
+total_logs = len(ids)
+print(f"Total logs: {total_logs}")
+
+# Function to slice data into chunks
+def make_chunk(start, end):
+    return {
+        "id": ids[start:end],
+        "document": documents[start:end],
+        "metadata": metadata[start:end]
+    }
+
+# Create chunks: 200, 200, rest
+chunks = [
+    make_chunk(0, 200),
+    make_chunk(200, 400),
+    make_chunk(400, total_logs)
+]
+
+# Save each chunk to its own file
+for idx, chunk in enumerate(chunks, start=1):
+    output_path = f"synthetic_task_logs_haystend_part{idx}.json"
+    with open(output_path, "w") as f:
+        json.dump(chunk, f, indent=2)
+    print(f"Saved {output_path} with {len(chunk['id'])} logs")
